@@ -1,528 +1,282 @@
 
-/* =====================================
-   MAFIA NEX - MAIN GAME SCRIPT
-===================================== */
+const express = require("express");
+const http = require("http");
+const { Server } = require("socket.io");
+const path = require("path");
+const crypto = require("crypto");
 
-const $ = (id) => document.getElementById(id);
+const app = express();
+const server = http.createServer(app);
 
-const socket = io();
-
-const STORAGE_KEY = "mafia_nex_player";
-
-let player = {
-  name: "",
-  avatar: "🕵️",
-  gems: 10,
-  coins: 703,
-  wins: 0,
-  losses: 0,
-  friends: []
-};
-
-let currentRoom = null;
-let gamePhase = 0;
-
-const phases = ["🌙 شب", "☀️ روز", "🗳️ رأی‌گیری"];
-
-function savePlayer() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(player));
-}
-
-function loadPlayer() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (saved && typeof saved === "object") {
-      player = { ...player, ...saved };
-      if (!Array.isArray(player.friends)) player.friends = [];
-    }
-  } catch (error) {
-    console.warn("Player data could not be loaded.");
+const io = new Server(server, {
+  cors: {
+    origin: "*",
+    methods: ["GET", "POST"]
   }
+});
+
+app.use(express.json());
+app.use(express.static(path.join(__dirname, "public")));
+
+const PORT = process.env.PORT || 3000;
+
+const rooms = new Map();
+const socketRooms = new Map();
+
+function makeCode() {
+  let code;
+
+  do {
+    code = crypto.randomBytes(3).toString("hex").toUpperCase();
+  } while (rooms.has(code));
+
+  return code;
 }
 
-function toast(message) {
-  const box = $("toast");
-  if (!box) return;
-
-  box.textContent = message;
-  box.classList.add("show");
-
-  clearTimeout(toast.timer);
-  toast.timer = setTimeout(() => {
-    box.classList.remove("show");
-  }, 2600);
+function cleanText(value, max = 30) {
+  if (typeof value !== "string") return "";
+  return value.trim().slice(0, max);
 }
 
-function showScreen(screenId) {
-  document.querySelectorAll(".screen").forEach(screen => {
-    screen.classList.add("hidden");
+function getRoomPlayers(room) {
+  return room.players.map(player => ({
+    username: player.username,
+    avatar: player.avatar
+  }));
+}
+
+function sendRoomUpdate(code) {
+  const room = rooms.get(code);
+  if (!room) return;
+
+  io.to(code).emit("roomUpdate", {
+    code,
+    players: getRoomPlayers(room),
+    host: room.host,
+    status: room.status
   });
-
-  const target = $(screenId);
-
-  if (target) {
-    target.classList.remove("hidden");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
 }
 
-function updateUI() {
-  $("playerName").textContent = player.name;
-  $("profileName").textContent = player.name;
+function removePlayer(socket) {
+  const code = socketRooms.get(socket.id);
+  if (!code) return;
 
-  $("lobbyAvatar").textContent = player.avatar;
-  $("profileAvatar").textContent = player.avatar;
+  const room = rooms.get(code);
 
-  $("gemCount").textContent = player.gems;
-  $("coinCount").textContent = player.coins;
+  socketRooms.delete(socket.id);
 
-  $("winCount").textContent = player.wins;
-  $("starCount").textContent = calculateStars(player.wins);
+  if (!room) return;
 
-  $("profileLevel").textContent = getLevel();
-  $("playerLevel").textContent = getLevel();
+  room.players = room.players.filter(
+    player => player.id !== socket.id
+  );
 
-  $("statsWins").textContent = player.wins;
-  $("statsLosses").textContent = player.losses;
-  $("statsLevel").textContent = getLevel();
+  socket.leave(code);
 
-  renderFriends();
-}
-
-function getLevel() {
-  return Math.floor((player.wins + player.losses) / 5) + 1;
-}
-
-function calculateStars(wins) {
-  if (wins >= 50) return 5;
-  if (wins >= 25) return 4;
-  if (wins >= 15) return 3;
-  if (wins >= 10) return 2;
-  if (wins >= 5) return 1;
-  return 0;
-}
-
-/* =====================================
-   LOGIN
-===================================== */
-
-$("loginBtn").addEventListener("click", () => {
-  const name = $("username").value.trim();
-
-  if (name.length < 2) {
-    toast("نام بازیکن باید حداقل دو حرف باشد.");
+  if (room.players.length === 0) {
+    rooms.delete(code);
     return;
   }
 
-  player.name = name.slice(0, 20);
-  savePlayer();
+  if (room.host === socket.id) {
+    room.host = room.players[0].id;
+  }
 
-  showScreen("avatarScreen");
+  sendRoomUpdate(code);
+}
+
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "index.html"));
 });
 
-/* =====================================
-   AVATAR
-===================================== */
+app.get("/health", (req, res) => {
+  res.json({
+    status: "online",
+    game: "MAFIA NEX",
+    rooms: rooms.size,
+    players: io.engine.clientsCount
+  });
+});
 
-document.querySelectorAll(".avatar").forEach(button => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll(".avatar").forEach(item => {
-      item.classList.remove("selected");
+io.on("connection", socket => {
+  console.log("Player connected:", socket.id);
+
+  socket.emit("serverStatus", {
+    online: true,
+    message: "به سرور MAFIA NEX متصل شدی."
+  });
+
+  // ساخت اتاق
+  socket.on("createRoom", data => {
+    const username = cleanText(data?.username, 20);
+    const avatar = cleanText(data?.avatar, 10) || "🕵️";
+
+    if (username.length < 2) {
+      socket.emit("gameError", "نام بازیکن معتبر نیست.");
+      return;
+    }
+
+    removePlayer(socket);
+
+    const code = makeCode();
+
+    const room = {
+      code,
+      host: socket.id,
+      status: "waiting",
+      players: [{
+        id: socket.id,
+        username,
+        avatar
+      }],
+      messages: [],
+      createdAt: Date.now()
+    };
+
+    rooms.set(code, room);
+    socketRooms.set(socket.id, code);
+
+    socket.join(code);
+
+    socket.emit("roomCreated", {
+      code,
+      players: getRoomPlayers(room)
     });
 
-    button.classList.add("selected");
-    player.avatar = button.dataset.avatar;
+    sendRoomUpdate(code);
   });
-});
 
-$("confirmAvatar").addEventListener("click", () => {
-  savePlayer();
-  updateUI();
-  showScreen("lobbyScreen");
-  toast("به MAFIA NEX خوش آمدی!");
-});
+  // ورود به اتاق
+  socket.on("joinRoom", data => {
+    const code = cleanText(data?.code, 10).toUpperCase();
+    const username = cleanText(data?.username, 20);
+    const avatar = cleanText(data?.avatar, 10) || "🕵️";
 
-/* =====================================
-   NAVIGATION
-===================================== */
+    const room = rooms.get(code);
 
-document.querySelectorAll("[data-screen]").forEach(button => {
-  button.addEventListener("click", () => {
-    const target = button.dataset.screen;
-
-    if (target === "lobbyScreen" && currentRoom) {
-      socket.disconnect();
-      currentRoom = null;
-
-      setTimeout(() => socket.connect(), 200);
-    }
-
-    showScreen(target);
-    updateUI();
-  });
-});
-
-/* =====================================
-   SOCKET CONNECTION
-===================================== */
-
-socket.on("connect", () => {
-  console.log("MAFIA NEX connected:", socket.id);
-});
-
-socket.on("disconnect", () => {
-  console.log("Connection disconnected");
-});
-
-socket.on("connect_error", () => {
-  toast("اتصال به سرور برقرار نشد.");
-});
-
-/* =====================================
-   CREATE ROOM
-===================================== */
-
-$("createRoomBtn").addEventListener("click", () => {
-  if (!socket.connected) {
-    toast("ابتدا اتصال به سرور را بررسی کن.");
-    return;
-  }
-
-  socket.emit("createRoom", {
-    name: player.name
-  }, (response) => {
-    if (!response || !response.success) {
-      toast("ساخت اتاق انجام نشد.");
+    if (!room) {
+      socket.emit("gameError", "اتاق پیدا نشد.");
       return;
     }
 
-    currentRoom = response.code;
-
-    $("roomCode").textContent = response.code;
-    $("activeRoomCode").textContent = response.code;
-
-    $("createdRoom").classList.remove("hidden");
-
-    renderPlayers([
-      { name: player.name, id: socket.id }
-    ]);
-
-    $("roomMessages").innerHTML = "";
-    showScreen("roomScreen");
-
-    toast("اتاق ساخته شد!");
-  });
-});
-
-/* =====================================
-   JOIN ROOM
-===================================== */
-
-$("joinRoomBtn").addEventListener("click", () => {
-  const code = $("roomInput").value.trim();
-
-  if (!/^\d{6}$/.test(code)) {
-    toast("کد اتاق باید شش رقم باشد.");
-    return;
-  }
-
-  if (!socket.connected) {
-    toast("به سرور متصل نیستی.");
-    return;
-  }
-
-  socket.emit("joinRoom", {
-    code,
-    name: player.name
-  }, (response) => {
-    if (!response || !response.success) {
-      toast(response?.message || "ورود به اتاق ناموفق بود.");
+    if (username.length < 2) {
+      socket.emit("gameError", "نام بازیکن معتبر نیست.");
       return;
     }
 
-    currentRoom = response.code;
+    if (room.status !== "waiting") {
+      socket.emit("gameError", "بازی این اتاق شروع شده است.");
+      return;
+    }
 
-    $("activeRoomCode").textContent = response.code;
-    $("roomCode").textContent = response.code;
-    $("roomMessages").innerHTML = "";
+    if (room.players.length >= 12) {
+      socket.emit("gameError", "ظرفیت اتاق تکمیل است.");
+      return;
+    }
 
-    renderPlayers(response.players || []);
-    showScreen("roomScreen");
+    removePlayer(socket);
 
-    toast("با موفقیت وارد اتاق شدی!");
+    room.players.push({
+      id: socket.id,
+      username,
+      avatar
+    });
+
+    socketRooms.set(socket.id, code);
+    socket.join(code);
+
+    socket.emit("roomJoined", {
+      code,
+      players: getRoomPlayers(room)
+    });
+
+    io.to(code).emit("systemMessage", {
+      message: username + " وارد اتاق شد."
+    });
+
+    sendRoomUpdate(code);
   });
-});
 
-/* =====================================
-   ROOM PLAYERS
-===================================== */
+  // ارسال پیام در چت اتاق
+  socket.on("roomMessage", data => {
+    const code = socketRooms.get(socket.id);
+    const room = rooms.get(code);
 
-function renderPlayers(players) {
-  const list = $("playerList");
-  list.innerHTML = "";
+    if (!room) return;
 
-  players.forEach((person, index) => {
-    const item = document.createElement("div");
-
-    item.textContent =
-      `${index + 1}. ${person.name || "بازیکن"}`;
-
-    list.appendChild(item);
-  });
-}
-
-socket.on("roomUpdate", (players) => {
-  renderPlayers(players);
-});
-
-/* =====================================
-   ROOM CHAT
-===================================== */
-
-function addMessage(container, name, message) {
-  const item = document.createElement("div");
-  const strong = document.createElement("strong");
-  const text = document.createElement("span");
-
-  strong.textContent = name + ": ";
-  text.textContent = message;
-
-  item.appendChild(strong);
-  item.appendChild(text);
-
-  container.appendChild(item);
-  container.scrollTop = container.scrollHeight;
-}
-
-function sendRoomMessage() {
-  const input = $("roomMessageInput");
-  const message = input.value.trim();
-
-  if (!message) return;
-
-  if (!currentRoom) {
-    toast("ابتدا وارد یک اتاق شو.");
-    return;
-  }
-
-  if (!socket.connected) {
-    toast("اتصال سرور قطع شده است.");
-    return;
-  }
-
-  socket.emit("chatMessage", message);
-  input.value = "";
-}
-
-$("sendRoomMessage").addEventListener("click", sendRoomMessage);
-
-$("roomMessageInput").addEventListener("keydown", event => {
-  if (event.key === "Enter") sendRoomMessage();
-});
-
-socket.on("newMessage", data => {
-  addMessage(
-    $("roomMessages"),
-    data.name || "بازیکن",
-    data.message || ""
-  );
-});
-
-/* =====================================
-   GAME DEMO
-===================================== */
-
-$("startGameBtn").addEventListener("click", () => {
-  if (!currentRoom) {
-    toast("ابتدا وارد اتاق شو.");
-    return;
-  }
-
-  $("gameArea").classList.remove("hidden");
-
-  gamePhase = 0;
-  $("gamePhase").textContent = phases[gamePhase];
-
-  $("gameMessage").textContent =
-    "مرحله آزمایشی بازی فعال شد.";
-
-  $("roleBox").textContent =
-    "سیستم نقش‌ها و شروع مسابقه چندنفره هنوز باید به سرور اضافه شود.";
-
-  toast("بخش آزمایشی بازی باز شد.");
-});
-
-$("nextPhaseBtn").addEventListener("click", () => {
-  gamePhase = (gamePhase + 1) % phases.length;
-
-  $("gamePhase").textContent = phases[gamePhase];
-
-  $("gameMessage").textContent =
-    "این تغییر فعلاً فقط نمایشی و روی همین دستگاه است.";
-});
-
-/* =====================================
-   RANKED GAME
-===================================== */
-
-$("rankedBtn").addEventListener("click", () => {
-  $("rankedStatus").textContent =
-    "سیستم مسابقات امتیازی و پیدا کردن حریف هنوز به سرور متصل نشده است.";
-
-  toast("مسابقات امتیازی در مرحله توسعه است.");
-});
-
-/* =====================================
-   TEST SHOP
-===================================== */
-
-document.querySelectorAll("[data-buy-gems]").forEach(button => {
-  button.addEventListener("click", () => {
-    const amount = Number(button.dataset.buyGems);
-
-    if (![50, 100, 500, 1000].includes(amount)) return;
-
-    const confirmed = confirm(
-      `${amount} جم آزمایشی به حساب اضافه شود؟`
+    const player = room.players.find(
+      item => item.id === socket.id
     );
 
-    if (!confirmed) return;
+    if (!player) return;
 
-    player.gems += amount;
+    const message = cleanText(data?.message, 300);
 
-    savePlayer();
-    updateUI();
+    if (!message) return;
 
-    toast(`${amount} جم آزمایشی اضافه شد!`);
+    const chatMessage = {
+      username: player.username,
+      avatar: player.avatar,
+      message,
+      time: Date.now()
+    };
+
+    room.messages.push(chatMessage);
+
+    if (room.messages.length > 100) {
+      room.messages.shift();
+    }
+
+    io.to(code).emit("newMessage", chatMessage);
+  });
+
+  // شروع بازی آزمایشی
+  socket.on("startGame", () => {
+    const code = socketRooms.get(socket.id);
+    const room = rooms.get(code);
+
+    if (!room) return;
+
+    if (room.host !== socket.id) {
+      socket.emit("gameError", "فقط سازنده اتاق می‌تواند بازی را شروع کند.");
+      return;
+    }
+
+    if (room.players.length < 4) {
+      socket.emit("gameError", "برای شروع آزمایشی حداقل ۴ بازیکن لازم است.");
+      return;
+    }
+
+    room.status = "playing";
+
+    io.to(code).emit("gameStarted", {
+      message: "بازی شروع شد!",
+      players: getRoomPlayers(room)
+    });
+
+    sendRoomUpdate(code);
+  });
+
+  // خروج از اتاق
+  socket.on("leaveRoom", () => {
+    removePlayer(socket);
+  });
+
+  // قطع اتصال
+  socket.on("disconnect", () => {
+    removePlayer(socket);
+    console.log("Player disconnected:", socket.id);
   });
 });
 
-/* =====================================
-   FRIENDS
-===================================== */
-
-$("addFriendBtn").addEventListener("click", () => {
-  const input = $("friendName");
-  const name = input.value.trim();
-
-  if (name.length < 2) {
-    toast("نام دوست را وارد کن.");
-    return;
-  }
-
-  if (name === player.name) {
-    toast("نمی‌توانی خودت را اضافه کنی.");
-    return;
-  }
-
-  if (player.friends.includes(name)) {
-    toast("این بازیکن قبلاً اضافه شده است.");
-    return;
-  }
-
-  player.friends.push(name);
-  savePlayer();
-
-  input.value = "";
-  renderFriends();
-
-  toast("دوست به فهرست اضافه شد.");
+// مدیریت خطا
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).json({
+    error: "خطای داخلی سرور"
+  });
 });
 
-function renderFriends() {
-  const list = $("friendsList");
-  if (!list) return;
-
-  list.innerHTML = "";
-
-  if (!player.friends.length) {
-    list.textContent = "هنوز دوستی اضافه نکرده‌ای.";
-    return;
-  }
-
-  player.friends.forEach(name => {
-    const item = document.createElement("div");
-    item.textContent = "👤 " + name;
-    list.appendChild(item);
-  });
-}
-
-/* =====================================
-   LOCAL CHAT
-===================================== */
-
-$("sendPublicMessage").addEventListener("click", sendLocalMessage);
-
-$("publicMessageInput").addEventListener("keydown", event => {
-  if (event.key === "Enter") sendLocalMessage();
+server.listen(PORT, "0.0.0.0", () => {
+  console.log("MAFIA NEX server running on port " + PORT);
 });
-
-function sendLocalMessage() {
-  const input = $("publicMessageInput");
-  const message = input.value.trim();
-
-  if (!message) return;
-
-  addMessage($("publicMessages"), player.name, message);
-
-  input.value = "";
-
-  toast("پیام فقط در همین دستگاه نمایش داده شد.");
-}
-
-/* =====================================
-   MISSIONS
-===================================== */
-
-function renderMissions() {
-  const list = $("missionsList");
-
-  list.innerHTML = "";
-
-  const missions = [
-    "🎮 شرکت در اولین مسابقه",
-    "🏆 کسب پنج برد واقعی",
-    "⭐ رسیدن به ستاره اول"
-  ];
-
-  missions.forEach(mission => {
-    const item = document.createElement("div");
-    item.textContent = mission;
-    list.appendChild(item);
-  });
-}
-
-/* =====================================
-   LEADERBOARD
-===================================== */
-
-function renderLeaderboard() {
-  const list = $("leaderboardList");
-
-  list.innerHTML = "";
-
-  const item = document.createElement("div");
-  item.textContent =
-    "جدول رتبه‌بندی پس از راه‌اندازی سیستم مسابقات نمایش داده می‌شود.";
-
-  list.appendChild(item);
-}
-
-/* =====================================
-   STARTUP
-===================================== */
-
-loadPlayer();
-updateUI();
-renderMissions();
-renderLeaderboard();
-
-if (player.name) {
-  $("username").value = player.name;
-  showScreen("lobbyScreen");
-} else {
-  showScreen("loginScreen");
-}
-
-console.log("MAFIA NEX loaded successfully.");
-
