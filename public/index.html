@@ -1,0 +1,55 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MAFIA NEX</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>MAFIA <span>NEX</span></h1>
+    <p>به دنیای مافیا خوش آمدی</p>
+  </header>
+
+  <main>
+    <section id="home">
+      <h2>لابی بازی</h2>
+      <div class="modes">
+        <button onclick="showSection('friendly')">بازی دوستانه</button>
+        <button onclick="showSection('ranked')">بازی امتیازی</button>
+      </div>
+    </section>
+
+    <section id="friendly" hidden>
+      <button class="back" onclick="showSection('home')">بازگشت</button>
+      <h2>لابی اتاق‌ها</h2>
+      <input id="roomName" maxlength="25" placeholder="نام اتاق را وارد کن">
+      <button onclick="createRoom()">ساخت اتاق</button>
+      <p id="requestMessage"></p>
+      <h3>اتاق‌های عمومی</h3>
+      <div id="roomList"></div>
+    </section>
+
+    <section id="ranked" hidden>
+      <button class="back" onclick="showSection('home')">بازگشت</button>
+      <h2>بازی امتیازی</h2>
+      <p>ورود به مسابقه امتیازی</p>
+      <button onclick="alert('سیستم مسابقات در حال آماده‌سازی است')">
+        ورود به مسابقه
+      </button>
+    </section>
+
+    <section id="admin">
+      <h2>مدیریت اتاق‌ها</h2>
+      <input id="adminPassword" type="password" placeholder="رمز مدیریت">
+      <button onclick="adminLogin()">ورود مدیر</button>
+      <div id="requests"></div>
+    </section>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
