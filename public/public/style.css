@@ -1,475 +1,446 @@
 
 :root {
-  --bg: #09070c;
-  --panel: #19121b;
-  --red: #e3263e;
-  --gold: #e8b94f;
-  --white: #fff8f0;
-  --muted: #b9aab2;
+  --bg:#09070c;
+  --panel:#17121b;
+  --red:#ed263f;
+  --gold:#edbd55;
+  --white:#fff8f0;
+  --muted:#c1b3bd;
 }
 
 * {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
 }
+
+html { min-height:100%; scroll-behavior:smooth; }
 
 body {
-  min-height: 100vh;
-  direction: rtl;
+  min-height:100vh;
   background:
-    radial-gradient(ellipse at top, #481323, transparent 55%),
-    linear-gradient(150deg, #09070c, #1b0c15, #08070a);
-  color: var(--white);
-  font-family: Tahoma, Arial, sans-serif;
+    radial-gradient(ellipse at 50% 0%,#491322 0%,transparent 48%),
+    linear-gradient(160deg,#09070c,#190b14 60%,#08070a);
+  color:var(--white);
+  font-family:Tahoma,Arial,sans-serif;
+  direction:rtl;
+  padding-bottom:85px;
 }
 
-button, input {
-  font-family: inherit;
-}
-
+button,input { font-family:inherit; }
 button {
-  cursor: pointer;
-  transition: .2s;
+  cursor:pointer;
+  border:0;
+  transition:.2s ease;
 }
+button:active { transform:scale(.97); }
 
-button:active {
-  transform: scale(.97);
-}
-
-.hidden, [hidden] {
-  display: none !important;
-}
+.hidden,[hidden] { display:none!important; }
 
 .topbar {
-  height: 68px;
-  padding: 0 18px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: #0b080df2;
-  border-bottom: 1px solid #987037;
+  height:65px;
+  padding:0 17px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  background:#100b12;
+  border-bottom:1px solid #80602f;
+  position:relative;
+  z-index:5;
 }
 
 .brand {
-  font-size: 23px;
-  font-weight: 900;
-  letter-spacing: 2px;
+  font-size:23px;
+  font-weight:900;
+  letter-spacing:2px;
+  text-shadow:0 0 15px #ed263f;
 }
+.brand span { color:var(--red); }
 
-.brand span {
-  color: var(--red);
+.wallet {
+  display:flex;
+  gap:13px;
+  color:var(--gold);
+  font-weight:bold;
 }
 
 .screen {
-  width: 100%;
-  max-width: 1050px;
-  min-height: calc(100vh - 68px);
-  margin: auto;
-  padding: 20px 15px 100px;
+  width:100%;
+  max-width:1050px;
+  min-height:calc(100vh - 65px);
+  margin:auto;
+  padding:15px 13px 110px;
 }
 
-h1, h2, h3 {
-  text-align: center;
+h1,h2,h3 { text-align:center; }
+h2 { color:var(--gold);font-size:22px;margin:16px 0; }
+h3 { margin:13px 0;color:var(--gold); }
+p { color:var(--muted);line-height:1.9;margin:8px 0; }
+
+/* بنر ورود و لابی */
+
+.hero {
+  min-height:245px;
+  margin:8px 0 20px;
+  padding:25px 20px;
+  display:flex;
+  align-items:flex-end;
+  position:relative;
+  overflow:hidden;
+  border:1px solid #a77a39;
+  border-radius:20px;
+  background:
+    linear-gradient(0deg,#080509 0%,#08050999 40%,transparent 100%),
+    radial-gradient(ellipse at 75% 25%,#a52a43,transparent 45%),
+    linear-gradient(125deg,#130a17,#55172a 55%,#100a12);
+  box-shadow:0 12px 35px #0009;
 }
 
-h2 {
-  color: var(--gold);
-  margin: 18px 0;
+.hero::before {
+  content:"MAFIA";
+  position:absolute;
+  top:15px;
+  left:8px;
+  font-size:clamp(55px,14vw,115px);
+  font-weight:1000;
+  color:#ffffff12;
+  letter-spacing:5px;
 }
 
-p {
-  color: var(--muted);
-  line-height: 1.9;
+.hero-text { position:relative;z-index:1; }
+.hero-text small { color:var(--gold);letter-spacing:2px; }
+.hero h1 { text-align:right;font-size:clamp(30px,7vw,45px); }
+.hero h1 span { color:var(--red); }
+.hero p { color:#ffce67; }
+
+.lobby-hero { min-height:265px; }
+
+/* پنل ها */
+
+.panel {
+  width:100%;
+  margin:18px auto;
+  padding:20px;
+  background:linear-gradient(145deg,#281923,#110d15);
+  border:1px solid #72503a;
+  border-radius:19px;
+  box-shadow:0 12px 35px #0008;
+}
+
+#loginScreen .panel,
+#avatarScreen .panel {
+  max-width:470px;
+  text-align:center;
+  margin:25px auto;
 }
 
 input {
-  width: 100%;
-  min-height: 48px;
-  margin: 10px 0;
-  padding: 12px 15px;
-  background: #100c13;
-  border: 1px solid #65404b;
-  border-radius: 12px;
-  color: white;
-  font-size: 15px;
-  outline: none;
+  width:100%;
+  min-height:48px;
+  margin:9px 0;
+  padding:12px 15px;
+  border-radius:12px;
+  border:1px solid #59404b;
+  background:#0e0b11;
+  color:white;
+  outline:none;
+  font-size:15px;
 }
-
 input:focus {
-  border-color: var(--gold);
+  border-color:var(--gold);
+  box-shadow:0 0 12px #e8b94f33;
+}
+input::placeholder { color:#897983; }
+
+/* همه دکمه ها */
+
+.btn {
+  min-height:44px;
+  padding:12px 17px;
+  margin:6px 3px;
+  border-radius:12px;
+  font-weight:bold;
+  font-size:14px;
 }
 
-button.primary {
-  background: linear-gradient(135deg, #ff4051, #a90927);
-  color: white;
-  border-radius: 13px;
-  padding: 14px 20px;
-  font-weight: bold;
-  box-shadow: 0 6px 20px #d20c3038;
+.btn.gold {
+  background:linear-gradient(135deg,#f5d77c,#bd842c);
+  color:#241307;
+  box-shadow:0 5px 18px #e8b94f33;
 }
 
-button.secondary {
-  background: linear-gradient(135deg, #e9c56a, #a97726);
-  color: #211309;
-  border-radius: 13px;
-  padding: 13px 18px;
-  font-weight: bold;
+.btn.red {
+  background:linear-gradient(135deg,#f13b51,#a30b29);
+  color:white;
 }
 
-button.dark {
-  background: #28202a;
-  border: 1px solid #65434c;
-  color: white;
-  border-radius: 12px;
-  padding: 12px 17px;
+.btn.dark {
+  background:#29202c;
+  border:1px solid #694751;
+  color:white;
 }
 
-.login-box {
-  max-width: 430px;
-  margin: 55px auto;
-  padding: 30px 22px;
-  background: linear-gradient(145deg, #25151e, #100c13);
-  border: 1px solid #76502b;
-  border-radius: 22px;
-  box-shadow: 0 15px 55px #000b;
-}
+.btn.small { padding:9px 15px;min-height:36px; }
 
-.login-box h1 {
-  color: var(--gold);
-  margin-bottom: 12px;
-}
-
-.lobby-hero {
-  min-height: 260px;
-  margin: 8px 0 20px;
-  padding: 30px 20px;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  align-items: flex-start;
-  position: relative;
-  overflow: hidden;
-  border: 1px solid #a77a39;
-  border-radius: 19px;
-  background:
-    linear-gradient(0deg, #080509, #08050999 45%, transparent),
-    radial-gradient(ellipse at 75% 20%, #8c2338, transparent 40%),
-    linear-gradient(120deg, #160c16, #401522, #100a10);
-}
-
-.lobby-hero::before {
-  content: "MAFIA";
-  position: absolute;
-  left: 10px;
-  top: 15px;
-  font-size: clamp(45px, 12vw, 105px);
-  font-weight: 1000;
-  color: #ffffff0b;
-}
-
-.lobby-hero h1 {
-  position: relative;
-  text-align: right;
-  font-size: clamp(28px, 6vw, 42px);
-}
-
-.lobby-hero h1 span {
-  color: var(--red);
-}
-
-.lobby-hero p {
-  position: relative;
-  color: var(--gold);
-}
-
-.player-profile {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  padding: 15px;
-  margin-bottom: 20px;
-  background: linear-gradient(110deg, #25151e, #151019);
-  border: 1px solid #61402c;
-  border-radius: 17px;
-}
-
-.player-profile .avatar {
-  width: 55px;
-  height: 55px;
-  display: grid;
-  place-items: center;
-  background: #39202a;
-  border: 1px solid var(--gold);
-  border-radius: 50%;
-  font-size: 30px;
-}
-
-.player-profile strong {
-  color: var(--gold);
-}
-
-.game-modes {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  margin: 20px 0;
-}
-
-.mode-card {
-  min-height: 165px;
-  padding: 20px 12px;
-  text-align: center;
-  border-radius: 18px;
-  border: 1px solid #a87939;
-  background:
-    radial-gradient(circle at 50% 0%, #772538, transparent 65%),
-    linear-gradient(145deg, #26131e, #110d14);
-  color: white;
-  box-shadow: 0 10px 28px #0008;
-}
-
-.mode-card.ranked {
-  background:
-    radial-gradient(circle at 50% 0%, #72501f, transparent 65%),
-    linear-gradient(145deg, #302016, #110d14);
-}
-
-.mode-card .mode-icon {
-  display: block;
-  font-size: 42px;
-  margin-bottom: 10px;
-}
-
-.mode-card h3 {
-  color: var(--gold);
-  margin-bottom: 8px;
-}
-
-.mode-card p {
-  font-size: 12px;
-}
-
-.menu-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 11px;
-  margin-top: 18px;
-}
-
-.menu-item {
-  min-height: 85px;
-  padding: 12px 5px;
-  border-radius: 15px;
-  border: 1px solid #49313e;
-  background: linear-gradient(145deg, #241923, #120e15);
-  color: white;
-  font-size: 13px;
-  font-weight: bold;
-}
-
-.menu-item .icon {
-  display: block;
-  font-size: 25px;
-  margin-bottom: 8px;
-}
-
-.menu-item:hover, .mode-card:hover {
-  border-color: var(--gold);
-  filter: brightness(1.2);
-}
-
-.panel {
-  margin: 18px 0;
-  padding: 20px;
-  background: linear-gradient(145deg, #241923, #120e15);
-  border: 1px solid #61404c;
-  border-radius: 18px;
-}
-
-.panel button {
-  margin: 5px;
-}
+/* آواتار */
 
 .avatar-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  max-width: 480px;
-  margin: 25px auto;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+  max-width:430px;
+  margin:22px auto;
 }
 
 .avatar-option {
-  min-height: 100px;
-  background: #20151e;
-  border: 1px solid #65404c;
-  border-radius: 17px;
-  color: white;
-  font-size: 38px;
+  height:100px;
+  border-radius:18px;
+  background:
+    radial-gradient(circle at 50% 20%,#713344,#21131e 70%);
+  border:1px solid #704653;
+  color:white;
+  font-size:43px;
+  box-shadow:0 7px 17px #0008;
 }
 
 .avatar-option.selected {
-  border: 2px solid var(--gold);
-  background: #46202b;
+  border:2px solid var(--gold);
+  background:linear-gradient(145deg,#693044,#28131d);
+  box-shadow:0 0 20px #e8b94f66;
 }
 
-.room-list, .player-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin: 15px 0;
+.player-profile {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:14px;
+  margin:15px 0 22px;
+  background:linear-gradient(110deg,#28151f,#151019);
+  border:1px solid #76502f;
+  border-radius:17px;
 }
 
-.room-item, .player-item {
-  padding: 13px;
-  background: #211821;
-  border: 1px solid #49313e;
-  border-radius: 12px;
+.player-avatar,.big-avatar {
+  width:65px;
+  height:65px;
+  flex-shrink:0;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  background:radial-gradient(circle,#793548,#21131c);
+  border:2px solid var(--gold);
+  font-size:37px;
+  box-shadow:0 0 18px #e8b94f33;
 }
 
-.chat-box {
-  height: 310px;
-  overflow-y: auto;
-  padding: 13px;
-  background: #0c090e;
-  border: 1px solid #61404c;
-  border-radius: 14px;
-  margin: 15px 0;
+.player-info { flex:1;min-width:0; }
+.player-info strong { display:block;color:var(--gold); }
+.player-info small { color:var(--muted); }
+
+/* عنوان بخش ها */
+
+.section-title {
+  text-align:right;
+  margin:23px 4px 13px;
+  font-size:20px;
+  border-right:3px solid var(--red);
+  padding-right:10px;
 }
 
-.chat-message {
-  padding: 9px 12px;
-  margin: 8px 0;
-  background: #271a26;
-  border-radius: 10px;
-  overflow-wrap: anywhere;
+/* کارت های بازی: کنار هم */
+
+.game-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:13px;
+  margin:15px 0 25px;
 }
+
+.game-card {
+  min-width:0;
+  min-height:175px;
+  padding:17px 9px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  color:white;
+  border:1px solid #9d6939;
+  border-radius:19px;
+  background:
+    radial-gradient(circle at 50% 0%,#81263d,transparent 65%),
+    linear-gradient(145deg,#29151f,#100b13);
+  box-shadow:0 9px 25px #0009;
+}
+
+.game-card.ranked {
+  background:
+    radial-gradient(circle at 50% 0%,#76531f,transparent 65%),
+    linear-gradient(145deg,#302016,#100b13);
+}
+
+.game-card:hover { border-color:var(--gold);filter:brightness(1.2); }
+.game-icon { font-size:39px; }
+.game-card strong { color:var(--gold);font-size:16px; }
+.game-card small { color:#d3c2ca;font-size:11px; }
+.card-action { color:#ffcf6b;font-size:12px;font-weight:bold; }
+
+/* امکانات */
+
+.menu-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+  margin:15px 0;
+}
+
+.menu-card {
+  min-width:0;
+  min-height:88px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:8px;
+  border-radius:16px;
+  border:1px solid #513746;
+  background:linear-gradient(145deg,#291b29,#130e16);
+  color:white;
+  font-size:28px;
+}
+
+.menu-card span {
+  font-size:12px;
+  font-weight:bold;
+  color:#e9d9df;
+}
+
+.menu-card:hover {
+  border-color:var(--gold);
+  background:#39202c;
+}
+
+/* فروشگاه */
 
 .shop-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin:15px 0;
 }
 
 .shop-item {
-  padding: 18px 10px;
-  text-align: center;
-  background: linear-gradient(145deg, #302015, #171017);
-  border: 1px solid #967039;
-  border-radius: 16px;
+  min-height:115px;
+  padding:13px 7px;
+  line-height:2;
+  border:1px solid #9b713b;
+  border-radius:16px;
+  color:#ffe0a0;
+  background:linear-gradient(145deg,#382416,#171017);
+  font-weight:bold;
 }
 
-.shop-item .gem {
-  font-size: 34px;
-  margin-bottom: 10px;
+/* اتاق و چت */
+
+#roomCode,#activeRoomCode {
+  display:block;
+  text-align:center;
+  padding:14px;
+  margin:10px 0;
+  border:1px dashed var(--gold);
+  border-radius:12px;
+  color:var(--gold);
+  font-size:23px;
+  letter-spacing:4px;
 }
 
-.shop-item h3 {
-  color: var(--gold);
-  margin-bottom: 10px;
+.messages {
+  height:220px;
+  overflow-y:auto;
+  padding:12px;
+  margin:12px 0;
+  background:#0c090e;
+  border:1px solid #60404b;
+  border-radius:13px;
 }
 
-.stat-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
+.chat-message {
+  padding:10px;
+  margin:7px 0;
+  border-radius:10px;
+  background:#2b1c29;
+  overflow-wrap:anywhere;
 }
 
-.stat-card {
-  padding: 18px;
-  background: #211821;
-  border: 1px solid #60404b;
-  border-radius: 14px;
-  text-align: center;
+.chat-input {
+  display:flex;
+  align-items:center;
+  gap:7px;
+}
+.chat-input input { flex:1;min-width:0; }
+.chat-input button { flex-shrink:0; }
+
+/* پروفایل */
+
+.big-avatar {
+  width:100px;
+  height:100px;
+  margin:20px auto;
+  font-size:57px;
 }
 
-.stat-card strong {
-  display: block;
-  color: var(--gold);
-  font-size: 25px;
-  margin-bottom: 8px;
-}
+/* نوار پایین */
 
 .bottom-nav {
-  position: fixed;
-  z-index: 10;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  display: flex;
-  justify-content: space-around;
-  gap: 4px;
-  padding: 10px 5px;
-  padding-bottom: calc(10px + env(safe-area-inset-bottom));
-  background: #100b12f5;
-  border-top: 1px solid #75512e;
+  position:fixed;
+  z-index:20;
+  bottom:0;
+  left:0;
+  right:0;
+  display:flex;
+  justify-content:space-around;
+  gap:3px;
+  padding:7px 4px calc(8px + env(safe-area-inset-bottom));
+  background:#100b12f5;
+  border-top:1px solid #80602f;
+  backdrop-filter:blur(12px);
 }
 
 .bottom-nav button {
-  flex: 1;
-  padding: 9px 3px;
-  background: transparent;
-  color: #bcaeb7;
-  font-size: 11px;
+  flex:1;
+  min-width:0;
+  padding:6px 2px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
+  background:transparent;
+  color:#d5c4ce;
+  font-size:19px;
 }
 
 .bottom-nav button span {
-  display: block;
-  font-size: 20px;
-  margin-bottom: 4px;
+  font-size:10px;
 }
 
-.notice {
-  padding: 13px;
-  margin: 12px 0;
-  background: #241923;
-  border: 1px solid #77512f;
-  border-radius: 12px;
-  color: var(--gold);
-  text-align: center;
+/* واکنش گرا */
+
+button:disabled { opacity:.45;cursor:not-allowed; }
+
+@media(max-width:380px) {
+  .screen { padding-left:9px;padding-right:9px; }
+  .game-grid { gap:8px; }
+  .game-card { min-height:155px;padding:12px 5px; }
+  .game-card strong { font-size:14px; }
+  .menu-grid { gap:7px; }
+  .menu-card { min-height:78px;font-size:24px; }
+  .menu-card span { font-size:10px; }
+  .player-profile { gap:8px;padding:10px; }
 }
 
-button:disabled {
-  opacity: .45;
-  cursor: not-allowed;
-}
-
-@media (max-width: 420px) {
-  .screen {
-    padding: 14px 11px 100px;
-  }
-
-  .game-modes {
-    gap: 9px;
-  }
-
-  .mode-card {
-    min-height: 150px;
-    padding: 15px 7px;
-  }
-
-  .menu-grid {
-    gap: 8px;
-  }
-
-  .menu-item {
-    min-height: 78px;
-    font-size: 11px;
-  }
-
-  .lobby-hero {
-    min-height: 220px;
-  }
-}
-
-@media (min-width: 700px) {
-  .lobby-hero {
-    min-height: 320px;
-  }
-
-  .shop-grid {
-    grid-template-columns: repeat(4, 1fr);
-  }
+@media(min-width:700px) {
+  .game-card { min-height:205px; }
+  .shop-grid { grid-template-columns:repeat(4,1fr); }
+  .menu-grid { grid-template-columns:repeat(3,1fr); }
 }
