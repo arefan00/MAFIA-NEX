@@ -2,7 +2,8 @@
 {
   "name": "mafia-nex",
   "version": "1.0.0",
-  "description": "MAFIA NEX Online Multiplayer Game",
+  "private": true,
+  "description": "MAFIA NEX Online Multiplayer Mafia Game",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
