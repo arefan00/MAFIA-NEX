@@ -2,106 +2,110 @@
 const express = require("express");
 const http = require("http");
 const { Server } = require("socket.io");
+const path = require("path");
 
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
 
-app.use(express.static("public"));
+app.use(express.static(path.join(__dirname, "public")));
+
+app.get("/health", (req, res) => {
+  res.json({
+    status: "online",
+    game: "MAFIA NEX"
+  });
+});
 
 const rooms = new Map();
-const admins = new Set();
 
-io.on("connection", socket => {
-  socket.on("admin-login", password => {
-    if (password === process.env.ADMIN_PASSWORD) {
-      admins.add(socket.id);
-      socket.emit("admin-status", true);
+io.on("connection", (socket) => {
+  socket.on("createRoom", (data, callback) => {
+    const code = Math.floor(100000 + Math.random() * 900000).toString();
+
+    rooms.set(code, {
+      players: [{ id: socket.id, name: data?.name || "بازیکن" }],
+      messages: []
+    });
+
+    socket.join(code);
+    socket.data.roomCode = code;
+
+    if (typeof callback === "function") {
+      callback({ success: true, code });
     }
   });
 
-  socket.on("create-room", data => {
-    const name = String(data.name || "").trim().slice(0, 25);
-    if (!name) return;
+  socket.on("joinRoom", (data, callback) => {
+    const code = String(data?.code || "").trim();
+    const room = rooms.get(code);
 
-    const id = Math.random().toString(36).slice(2, 8).toUpperCase();
-
-    rooms.set(id, {
-      id,
-      name,
-      owner: socket.id,
-      approved: false,
-      players: [socket.id],
-      maxPlayers: 10
-    });
-
-    socket.emit("room-request-sent", id);
-    io.emit("room-list", publicRooms());
-    io.emit("admin-room-request", { id, name });
-  });
-
-  socket.on("approve-room", id => {
-    if (!admins.has(socket.id)) return;
-    const room = rooms.get(id);
-    if (!room) return;
-
-    room.approved = true;
-    io.emit("room-list", publicRooms());
-  });
-
-  socket.on("reject-room", id => {
-    if (!admins.has(socket.id)) return;
-    rooms.delete(id);
-    io.emit("room-list", publicRooms());
-  });
-
-  socket.on("join-room", id => {
-    const room = rooms.get(id);
-    if (!room || !room.approved) return;
-    if (room.players.length >= room.maxPlayers) return;
-
-    if (!room.players.includes(socket.id)) {
-      room.players.push(socket.id);
+    if (!room) {
+      if (typeof callback === "function") {
+        callback({ success: false, message: "اتاق پیدا نشد." });
+      }
+      return;
     }
 
-    socket.join(id);
-    socket.emit("joined-room", {
-      id,
-      name: room.name,
-      players: room.players.length
+    if (room.players.length >= 12) {
+      if (typeof callback === "function") {
+        callback({ success: false, message: "ظرفیت اتاق تکمیل است." });
+      }
+      return;
+    }
+
+    room.players.push({
+      id: socket.id,
+      name: data?.name || "بازیکن"
     });
 
-    io.emit("room-list", publicRooms());
+    socket.join(code);
+    socket.data.roomCode = code;
+
+    io.to(code).emit("roomUpdate", room.players);
+
+    if (typeof callback === "function") {
+      callback({ success: true, code, players: room.players });
+    }
+  });
+
+  socket.on("chatMessage", (message) => {
+    const code = socket.data.roomCode;
+    const room = rooms.get(code);
+
+    if (!room || typeof message !== "string") return;
+
+    const cleanMessage = message.trim().slice(0, 300);
+    if (!cleanMessage) return;
+
+    const player = room.players.find(p => p.id === socket.id);
+    const item = {
+      name: player?.name || "بازیکن",
+      message: cleanMessage
+    };
+
+    io.to(code).emit("newMessage", item);
   });
 
   socket.on("disconnect", () => {
-    admins.delete(socket.id);
+    const code = socket.data.roomCode;
+    const room = rooms.get(code);
 
-    for (const [id, room] of rooms) {
-      room.players = room.players.filter(p => p !== socket.id);
-      if (!room.players.length) rooms.delete(id);
+    if (!room) return;
+
+    room.players = room.players.filter(p => p.id !== socket.id);
+
+    if (room.players.length === 0) {
+      rooms.delete(code);
+    } else {
+      io.to(code).emit("roomUpdate", room.players);
     }
-
-    io.emit("room-list", publicRooms());
   });
 });
 
-function publicRooms() {
-  return [...rooms.values()]
-    .filter(r => r.approved)
-    .map(r => ({
-      id: r.id,
-      name: r.name,
-      players: r.players.length,
-      maxPlayers: r.maxPlayers
-    }));
-}
-
-app.get("/health", (req, res) => {
-  res.json({ status: "online", game: "MAFIA NEX" });
-});
-
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => {
-  console.log("MAFIA NEX running on port " + PORT);
+
+server.listen(PORT, "0.0.0.0", () => {
+  console.log(`MAFIA NEX running on port ${PORT}`);
 });
+
