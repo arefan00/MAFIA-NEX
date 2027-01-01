@@ -2,261 +2,234 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#100808">
-  <title>MAFIA NEX</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#09070c">
+<title>MAFIA NEX</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<div id="toast" class="toast"></div>
+<header class="topbar">
+  <div class="brand">MAFIA <span>NEX</span></div>
+  <div class="wallet">
+    <span>💎 <b id="gems">10</b></span>
+    <span>🪙 <b id="coins">703</b></span>
+  </div>
+</header>
 
-<!-- صفحه ورود -->
-<section id="loginScreen" class="screen login-screen">
-  <div class="login-box">
-    <div class="logo">MAFIA <span>NEX</span></div>
-    <p>به دنیای مافیا خوش آمدی</p>
+<main>
 
+<section id="loginScreen" class="screen">
+  <div class="hero">
+    <div class="hero-text">
+      <small>WELCOME TO THE UNDERWORLD</small>
+      <h1>MAFIA <span>NEX</span></h1>
+      <p>به دنیای مافیا خوش آمدی</p>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>ورود به بازی</h2>
     <input id="username" maxlength="20" placeholder="نام بازیکن">
-    <button id="loginBtn" class="gold-btn">ورود به بازی</button>
+    <button class="btn gold" onclick="login()">ورود به بازی</button>
   </div>
 </section>
 
-<!-- انتخاب آواتار -->
 <section id="avatarScreen" class="screen hidden">
   <div class="panel">
     <h2>انتخاب آواتار</h2>
     <div class="avatar-grid">
-      <button class="avatar selected" data-avatar="🕵️">🕵️</button>
-      <button class="avatar" data-avatar="🥷">🥷</button>
-      <button class="avatar" data-avatar="🎩">🎩</button>
-      <button class="avatar" data-avatar="👑">👑</button>
-      <button class="avatar" data-avatar="🦹">🦹</button>
-      <button class="avatar" data-avatar="😎">😎</button>
+      <button class="avatar-option selected" data-avatar="🕵️">🕵️</button>
+      <button class="avatar-option" data-avatar="🥷">🥷</button>
+      <button class="avatar-option" data-avatar="🎩">🎩</button>
+      <button class="avatar-option" data-avatar="👑">👑</button>
+      <button class="avatar-option" data-avatar="🦹">🦹</button>
+      <button class="avatar-option" data-avatar="😎">😎</button>
     </div>
-    <button id="confirmAvatar" class="gold-btn">تأیید و ورود</button>
+    <button class="btn gold" id="confirmAvatar">تأیید و ورود</button>
   </div>
 </section>
 
-<!-- لابی اصلی -->
 <section id="lobbyScreen" class="screen hidden">
-  <header class="topbar">
-    <div class="logo">MAFIA <span>NEX</span></div>
-    <div class="wallet">
-      <span>💎 <b id="gemCount">10</b></span>
-      <span>🪙 <b id="coinCount">703</b></span>
-    </div>
-  </header>
-
-  <div class="hero">
-    <div class="hero-content">
-      <h1>به شهر مافیا خوش آمدی</h1>
+  <div class="hero lobby-hero">
+    <div class="hero-text">
+      <small>THE CITY NEVER SLEEPS</small>
+      <h1>MAFIA <span>NEX</span></h1>
       <p>اعتماد کن، شک کن، زنده بمان!</p>
     </div>
   </div>
 
-  <div class="profile-mini">
-    <div id="lobbyAvatar" class="profile-avatar">🕵️</div>
-    <div>
+  <div class="player-profile">
+    <div class="player-avatar" id="lobbyAvatar">🕵️</div>
+    <div class="player-info">
       <strong id="playerName">بازیکن</strong>
-      <small>سطح <span id="playerLevel">1</span></small>
+      <small>بازیکن سطح ۱</small>
     </div>
-    <button data-screen="profileScreen">پروفایل</button>
+    <button class="btn small" data-screen="profileScreen">پروفایل</button>
   </div>
 
-  <div class="game-modes">
-    <button class="mode-card friendly" data-screen="friendlyScreen">
-      <span>🤝</span>
+  <h2 class="section-title">انتخاب حالت بازی</h2>
+
+  <div class="game-grid">
+    <button class="game-card friendly" data-screen="friendlyScreen">
+      <span class="game-icon">🤝</span>
       <strong>بازی دوستانه</strong>
       <small>با دوستانت بازی کن</small>
+      <span class="card-action">ورود به بازی ←</span>
     </button>
 
-    <button class="mode-card ranked" data-screen="rankedScreen">
-      <span>🏆</span>
+    <button class="game-card ranked" data-screen="rankedScreen">
+      <span class="game-icon">🏆</span>
       <strong>بازی امتیازی</strong>
       <small>برای رتبه و افتخار بجنگ</small>
+      <span class="card-action">ورود به مسابقه ←</span>
     </button>
   </div>
 
+  <h2 class="section-title">امکانات بازی</h2>
+
   <div class="menu-grid">
-    <button data-screen="shopScreen">🛒<span>فروشگاه</span></button>
-    <button data-screen="friendsScreen">👥<span>دوستان</span></button>
-    <button data-screen="statsScreen">📊<span>آمار</span></button>
-    <button data-screen="missionsScreen">🎯<span>مأموریت‌ها</span></button>
-    <button data-screen="chatScreen">💬<span>چت</span></button>
-    <button data-screen="leaderboardScreen">🥇<span>رتبه‌بندی</span></button>
+    <button class="menu-card" data-screen="shopScreen">🛒<span>فروشگاه</span></button>
+    <button class="menu-card" data-screen="friendsScreen">👥<span>دوستان</span></button>
+    <button class="menu-card" data-screen="statsScreen">📊<span>آمار</span></button>
+    <button class="menu-card" data-screen="missionsScreen">🎯<span>مأموریت‌ها</span></button>
+    <button class="menu-card" data-screen="chatScreen">💬<span>چت</span></button>
+    <button class="menu-card" data-screen="leaderboardScreen">🥇<span>رتبه‌بندی</span></button>
   </div>
 </section>
 
-<!-- بازی دوستانه -->
 <section id="friendlyScreen" class="screen hidden">
   <div class="panel">
-    <button class="back-btn" data-screen="lobbyScreen">⬅ بازگشت</button>
     <h2>🤝 بازی دوستانه</h2>
     <p>اتاق بساز یا با کد وارد اتاق دوستت شو.</p>
-
-    <button id="createRoomBtn" class="gold-btn">ساخت اتاق جدید</button>
-
-    <div id="createdRoom" class="room-code hidden">
-      کد اتاق: <strong id="roomCode">------</strong>
-    </div>
-
-    <div class="separator">یا ورود با کد</div>
-    <input id="roomInput" inputmode="numeric" maxlength="6" placeholder="کد شش رقمی اتاق">
-    <button id="joinRoomBtn" class="red-btn">ورود به اتاق</button>
+    <button class="btn gold" id="createRoomBtn">ساخت اتاق جدید</button>
+    <h3>کد اتاق</h3>
+    <div id="roomCode">------</div>
+    <p>ورود با کد اتاق</p>
+    <input id="roomInput" maxlength="6" inputmode="numeric" placeholder="کد شش رقمی">
+    <button class="btn red" id="joinRoomBtn">ورود به اتاق</button>
+    <p id="roomStatus"></p>
+    <button class="btn dark" data-screen="lobbyScreen">⬅ بازگشت</button>
   </div>
 </section>
 
-<!-- بازی امتیازی -->
 <section id="rankedScreen" class="screen hidden">
   <div class="panel">
-    <button class="back-btn" data-screen="lobbyScreen">⬅ بازگشت</button>
     <h2>🏆 بازی امتیازی</h2>
     <p>برای رقابت با بازیکنان آماده شو.</p>
-    <div class="rank-info">⭐ بردهای واقعی باعث افزایش ستاره می‌شوند.</div>
-    <button id="rankedBtn" class="gold-btn">ورود به مسابقه</button>
-    <p id="rankedStatus"></p>
+    <p>⭐ بردهای واقعی باعث افزایش ستاره می‌شوند.</p>
+    <button class="btn gold" id="rankedBtn">ورود به مسابقه</button>
+    <button class="btn dark" data-screen="lobbyScreen">⬅ بازگشت</button>
   </div>
 </section>
 
-<!-- اتاق بازی -->
 <section id="roomScreen" class="screen hidden">
   <div class="panel">
-    <button class="back-btn" data-screen="lobbyScreen">⬅ خروج از اتاق</button>
     <h2>🎮 اتاق بازی</h2>
-    <p>کد اتاق: <strong id="activeRoomCode">------</strong></p>
-
+    <p>کد اتاق: <b id="activeRoomCode">------</b></p>
     <h3>بازیکنان حاضر</h3>
-    <div id="playerList" class="player-list"></div>
-
-    <button id="startGameBtn" class="gold-btn">شروع بازی</button>
-
+    <div id="roomPlayers"></div>
+    <button class="btn gold" id="startGameBtn">شروع بازی</button>
     <div id="gameArea" class="hidden">
-      <h2 id="gamePhase">🌙 شب</h2>
-      <p id="gameMessage">بازی شروع شد!</p>
-      <div id="roleBox" class="role-box"></div>
-      <button id="nextPhaseBtn" class="red-btn">مرحله بعد</button>
+      <h2>🌙 شب</h2>
+      <p>بازی شروع شد!</p>
+      <button class="btn red" id="nextPhaseBtn">مرحله بعد</button>
     </div>
-
-    <div class="chat-box">
-      <h3>💬 گفت‌وگوی اتاق</h3>
-      <div id="roomMessages" class="messages"></div>
-      <div class="chat-input">
-        <input id="roomMessageInput" placeholder="پیام بنویس...">
-        <button id="sendRoomMessage">ارسال</button>
-      </div>
+    <h3>💬 گفت‌وگوی اتاق</h3>
+    <div id="roomMessages" class="messages"></div>
+    <div class="chat-input">
+      <input id="roomMessage" placeholder="پیام بنویس...">
+      <button class="btn gold" id="sendRoomMessage">ارسال</button>
     </div>
+    <button class="btn dark" data-screen="lobbyScreen">بازگشت</button>
   </div>
 </section>
 
-<!-- فروشگاه -->
 <section id="shopScreen" class="screen hidden">
   <div class="panel">
-    <button class="back-btn" data-screen="lobbyScreen">⬅ بازگشت</button>
     <h2>💎 فروشگاه MAFIA NEX</h2>
     <p>بسته‌های آزمایشی جم</p>
-
-    <div class="shop-item">
-      <span>💎 ۵۰ جم</span>
-      <strong>۲۵,۰۰۰ تومان</strong>
-      <button data-buy-gems="50">خرید آزمایشی</button>
+    <div class="shop-grid">
+      <button class="shop-item" data-gems="50">💎 ۵۰ جم<br>۲۵,۰۰۰ تومان<br>خرید آزمایشی</button>
+      <button class="shop-item" data-gems="100">💎 ۱۰۰ جم<br>۷۰,۰۰۰ تومان<br>خرید آزمایشی</button>
+      <button class="shop-item" data-gems="500">💎 ۵۰۰ جم<br>۲۵۰,۰۰۰ تومان<br>خرید آزمایشی</button>
+      <button class="shop-item" data-gems="1000">💎 ۱۰۰۰ جم<br>۴۵۰,۰۰۰ تومان<br>خرید آزمایشی</button>
     </div>
-
-    <div class="shop-item">
-      <span>💎 ۱۰۰ جم</span>
-      <strong>۷۰,۰۰۰ تومان</strong>
-      <button data-buy-gems="100">خرید آزمایشی</button>
-    </div>
-
-    <div class="shop-item">
-      <span>💎 ۵۰۰ جم</span>
-      <strong>۲۵۰,۰۰۰ تومان</strong>
-      <button data-buy-gems="500">خرید آزمایشی</button>
-    </div>
-
-    <div class="shop-item">
-      <span>💎 ۱۰۰۰ جم</span>
-      <strong>۴۵۰,۰۰۰ تومان</strong>
-      <button data-buy-gems="1000">خرید آزمایشی</button>
-    </div>
-
-    <p class="notice">خریدها فعلاً آزمایشی هستند و پرداخت واقعی انجام نمی‌شود.</p>
+    <p>خریدها آزمایشی هستند و پرداخت واقعی ندارند.</p>
+    <button class="btn dark" data-screen="lobbyScreen">بازگشت</button>
   </div>
 </section>
 
-<!-- پروفایل -->
 <section id="profileScreen" class="screen hidden">
   <div class="panel">
-    <button class="back-btn" data-screen="lobbyScreen">⬅ بازگشت</button>
     <h2>👤 پروفایل بازیکن</h2>
-    <div id="profileAvatar" class="big-avatar">🕵️</div>
+    <div class="big-avatar" id="profileAvatar">🕵️</div>
     <h3 id="profileName">بازیکن</h3>
-    <p>سطح: <span id="profileLevel">1</span></p>
-    <p>بردها: <span id="winCount">0</span></p>
-    <p>ستاره‌ها: <span id="starCount">0</span> ⭐</p>
+    <p>سطح: <b id="profileLevel">1</b></p>
+    <p>بردها: <b id="profileWins">0</b></p>
+    <p>ستاره‌ها: <b id="profileStars">0</b> ⭐</p>
+    <button class="btn dark" data-screen="lobbyScreen">بازگشت</button>
   </div>
 </section>
 
-<!-- دوستان -->
 <section id="friendsScreen" class="screen hidden">
   <div class="panel">
-    <button class="back-btn" data-screen="lobbyScreen">⬅ بازگشت</button>
     <h2>👥 دوستان</h2>
     <input id="friendName" placeholder="نام بازیکن">
-    <button id="addFriendBtn" class="gold-btn">افزودن دوست</button>
+    <button class="btn gold" id="addFriendBtn">افزودن دوست</button>
     <div id="friendsList"></div>
+    <button class="btn dark" data-screen="lobbyScreen">بازگشت</button>
   </div>
 </section>
 
-<!-- آمار -->
 <section id="statsScreen" class="screen hidden">
   <div class="panel">
-    <button class="back-btn" data-screen="lobbyScreen">⬅ بازگشت</button>
     <h2>📊 آمار بازی</h2>
-    <p>تعداد برد: <span id="statsWins">0</span></p>
-    <p>تعداد باخت: <span id="statsLosses">0</span></p>
-    <p>سطح: <span id="statsLevel">1</span></p>
+    <p>تعداد برد: <b id="wins">0</b></p>
+    <p>تعداد باخت: <b id="losses">0</b></p>
+    <p>سطح: <b id="statsLevel">1</b></p>
+    <button class="btn dark" data-screen="lobbyScreen">بازگشت</button>
   </div>
 </section>
 
-<!-- مأموریت‌ها -->
 <section id="missionsScreen" class="screen hidden">
   <div class="panel">
-    <button class="back-btn" data-screen="lobbyScreen">⬅ بازگشت</button>
     <h2>🎯 مأموریت‌ها</h2>
     <p>برای دریافت جایزه، در مسابقات واقعی شرکت کن.</p>
     <div id="missionsList"></div>
+    <button class="btn dark" data-screen="lobbyScreen">بازگشت</button>
   </div>
 </section>
 
-<!-- رتبه‌بندی -->
 <section id="leaderboardScreen" class="screen hidden">
   <div class="panel">
-    <button class="back-btn" data-screen="lobbyScreen">⬅ بازگشت</button>
     <h2>🥇 رتبه‌بندی</h2>
-    <p>جدول رتبه‌ها پس از اتصال بازیکنان نمایش داده می‌شود.</p>
-    <div id="leaderboardList"></div>
+    <div id="leaderboardList">جدول رتبه‌ها پس از اتصال بازیکنان نمایش داده می‌شود.</div>
+    <button class="btn dark" data-screen="lobbyScreen">بازگشت</button>
   </div>
 </section>
 
-<!-- چت عمومی -->
 <section id="chatScreen" class="screen hidden">
   <div class="panel">
-    <button class="back-btn" data-screen="lobbyScreen">⬅ بازگشت</button>
     <h2>💬 چت</h2>
     <div id="publicMessages" class="messages"></div>
     <div class="chat-input">
-      <input id="publicMessageInput" placeholder="پیام بنویس...">
-      <button id="sendPublicMessage">ارسال</button>
+      <input id="publicMessage" placeholder="پیام بنویس...">
+      <button class="btn gold" id="sendPublicMessage">ارسال</button>
     </div>
+    <button class="btn dark" data-screen="lobbyScreen">بازگشت</button>
   </div>
 </section>
 
-<footer>
-  <span>MAFIA NEX</span>
-  <small>نسخه آزمایشی بازی آنلاین</small>
-</footer>
+</main>
+
+<nav class="bottom-nav">
+  <button data-screen="lobbyScreen">🏠<span>خانه</span></button>
+  <button data-screen="friendlyScreen">🤝<span>دوستانه</span></button>
+  <button data-screen="rankedScreen">🏆<span>امتیازی</span></button>
+  <button data-screen="shopScreen">🛒<span>فروشگاه</span></button>
+  <button data-screen="profileScreen">👤<span>پروفایل</span></button>
+</nav>
 
 <script src="/socket.io/socket.io.js"></script>
 <script src="script.js"></script>
